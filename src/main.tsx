@@ -19,8 +19,8 @@ import {
 import '@fontsource/ma-shan-zheng'
 import './style.css'
 import { at, backdrop, dough } from './art'
-import { duration, Kitchen, recipes, skins, stages, type Action } from './game'
-import { draw, finished } from './paint'
+import { duration, heat, Kitchen, recipes, skins, stages, type Action } from './game'
+import { draw, finished, FoldMotion } from './paint'
 import { enable, pop, rustle, settings } from './audio'
 import { acceptLogin, api, login, request, type Board, type Submission, type User } from './api'
 
@@ -111,8 +111,8 @@ function ResultPlate({ game, skin, recipe }: { game: Kitchen; skin: number; reci
     const c = ref.current!.getContext('2d')!
     c.setTransform(2, 0, 0, 2, 0, 0)
     c.clearRect(0, 0, 520, 250)
-    at(c, 260, 120, 1.07, 0, () => finished(c, game.lastPot, skin))
-  }, [game, skin])
+    at(c, 260, 120, 1.07, 0, () => finished(c, game.lastPot, skin, recipe, game.simmer === 1))
+  }, [game, skin, recipe])
   function download() {
     const output = document.createElement('canvas')
     output.width = 1040
@@ -158,6 +158,8 @@ function Game({
   actions: Action[]
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const [motion] = useState(() => new FoldMotion())
+  const [overcooked, setOvercooked] = useState(false)
   const [time, setTime] = useState(game.timed ? -3 : 0)
   const [, refresh] = useState(0)
   const finger = useRef<number | null>(null)
@@ -176,14 +178,19 @@ function Game({
         finish()
         return
       }
-      if (t - frame >= 30) {
+      if (t - frame >= (game.step === 4 || game.step === 5 ? 15 : 30)) {
         frame = t
         const seconds = Math.floor(t / 1000)
         setTime(seconds)
         if (seconds !== previous.current && game.timed && (seconds <= 0 || seconds >= 170))
           pop(seconds === 0 ? 880 : 460)
         previous.current = seconds
-        if (t >= 0) draw(canvas.current!, game, t, recipe, skin)
+        if (t >= 0) draw(canvas.current!, game, t, recipe, skin, motion)
+        const burst = game.step === 7 && heat(t - game.boiledAt) === 1
+        if (burst !== overcooked) {
+          setOvercooked(burst)
+          if (burst) pop(154)
+        }
         if (game.step === 7 && t - lastNoise.current > 330) {
           rustle(true)
           lastNoise.current = t
@@ -193,7 +200,7 @@ function Game({
     }
     tick()
     return () => cancelAnimationFrame(id)
-  }, [start, game, finish])
+  }, [start, game, finish, motion, overcooked])
   function handle(e: React.PointerEvent<HTMLCanvasElement>, kind: Action[1]) {
     const t = elapsed()
     if (t < 0 || (game.timed && t >= duration)) return
@@ -248,12 +255,14 @@ function Game({
         </span>
       </div>
       <h2>{stages[game.step]}</h2>
-      <div className="tip">{game.tip}</div>
+      <div className="tip" aria-live="polite">
+        {overcooked && game.step === 7 ? '火候 0 分，点一下锅捞出饺子' : game.tip}
+      </div>
       <canvas
         ref={canvas}
         width="1200"
         height="840"
-        aria-label={game.tip}
+        aria-label={overcooked && game.step === 7 ? '煮烂了，点锅捞出' : game.tip}
         onPointerDown={(e) => handle(e, 'down')}
         onPointerMove={(e) => handle(e, 'move')}
         onPointerUp={(e) => handle(e, 'up')}
@@ -502,7 +511,7 @@ function App() {
         {playing && <Game {...round} finish={finish} skin={skin} recipe={recipe} />}
         {page === 'result' && (
           <div className="result">
-            <h2>{game.timed ? '时间到！' : '热腾腾，出锅啦！'}</h2>
+            <h2>{game.timed ? '时间到！' : game.simmer === 1 ? '煮烂了，火候 0 分' : '热腾腾，出锅啦！'}</h2>
             <h3>
               {game.score} 分　·　{game.scores.length} 只　·　平均 {game.average.toFixed(1)} 分
             </h3>

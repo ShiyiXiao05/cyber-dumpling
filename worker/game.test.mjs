@@ -5,6 +5,16 @@ import { DatabaseSync } from 'node:sqlite'
 import service, { replay, leaderboard } from './index.ts'
 import { pleat, duration } from '../src/game.ts'
 
+test('the last instant of the cooking meter bursts all three dumplings and removes all heat points', () => {
+  const actions = play()
+  const drop = actions.at(-3)[0]
+  for (const action of actions.slice(-2)) action[0] = drop + 5500
+  const burned = replay(actions)
+  assert.equal(burned.simmer, 1)
+  assert.equal(burned.score, 240)
+  actions.at(-2)[0]--
+  assert.ok(replay(actions).score > 240)
+})
 function play() {
   const actions = []
   let time = 0

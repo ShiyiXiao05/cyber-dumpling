@@ -99,7 +99,8 @@ export class Kitchen {
   }
   serve(t: number) {
     this.simmer = heat(t - this.boiledAt)
-    const cooking = Math.round(20 * clamp(1 - Math.max(0, Math.abs(this.simmer - 0.68) - 0.1) * 3))
+    const cooking =
+      this.simmer === 1 ? 0 : Math.round(20 * clamp(1 - Math.max(0, Math.abs(this.simmer - 0.68) - 0.1) * 3))
     this.lastPot = this.tray.map((item) => ({ ...item, score: item.score + cooking }))
     this.scores.push(...this.lastPot.map((item) => item.score))
     this.pots++
