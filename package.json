@@ -1,0 +1,25 @@
+{
+  "name": "cyber-dumpling",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build --base=./",
+    "test": "node --experimental-strip-types --test worker/*.test.mjs",
+    "deploy:api": "wrangler deploy"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "lucide-react": "^0.577.0",
+    "@fontsource/ma-shan-zheng": "^5.2.5"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.9",
+    "vite": "^7.3.0",
+    "wrangler": "^4.60.0",
+    "@cloudflare/workers-types": "^4.20260101.0"
+  }
+}

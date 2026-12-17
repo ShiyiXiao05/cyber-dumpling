@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS players (
+ id INTEGER PRIMARY KEY,
+ login TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS tokens (
+ key TEXT PRIMARY KEY,
+ player INTEGER NOT NULL,
+ expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS matches (
+ id TEXT PRIMARY KEY,
+ player INTEGER NOT NULL,
+ start INTEGER NOT NULL,
+ day TEXT,
+ score INTEGER,
+ count INTEGER,
+ finished INTEGER
+);
+CREATE INDEX IF NOT EXISTS daily ON matches(day, player, score DESC);
+CREATE INDEX IF NOT EXISTS personal ON matches(player, score DESC);
