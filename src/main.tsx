@@ -313,10 +313,24 @@ function App() {
   const playing = page === 'play'
   const home = page === 'home'
   useLayoutEffect(() => {
-    const resize = () => setLayout(backdrop(bg.current!, home))
+    const canvas = bg.current!
+    // WebKit can run this effect before external CSS sizes the canvas (300 × 150).
+    // Measure the full-screen container and share its scale with the controls.
+    const container = canvas.parentElement!
+    let width = 0,
+      height = 0
+    function resize() {
+      const w = container.clientWidth || window.innerWidth
+      const h = container.clientHeight || window.innerHeight
+      if (!w || !h || (w === width && h === height)) return
+      width = w
+      height = h
+      setLayout(backdrop(canvas, home, w, h))
+    }
     resize()
-    window.addEventListener('resize', resize)
-    return () => window.removeEventListener('resize', resize)
+    const observer = new ResizeObserver(resize)
+    observer.observe(container)
+    return () => observer.disconnect()
   }, [home])
   useEffect(() => {
     settings(stats.music, stats.effects)

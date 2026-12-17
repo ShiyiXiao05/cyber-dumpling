@@ -443,10 +443,8 @@ function sprinkle(c: Pen, x: number, y: number) {
     })
   }
 }
-export function backdrop(canvas: HTMLCanvasElement, home: boolean) {
-  const w = canvas.clientWidth,
-    h = canvas.clientHeight
-  const dpr = Math.min(devicePixelRatio, 2, 2400 / w)
+export function backdrop(canvas: HTMLCanvasElement, home: boolean, w: number, h: number) {
+  const dpr = Math.min(devicePixelRatio, 2, 3200 / w)
   canvas.width = w * dpr
   canvas.height = h * dpr
   const c = canvas.getContext('2d')!
@@ -456,7 +454,7 @@ export function backdrop(canvas: HTMLCanvasElement, home: boolean) {
     height = h / s
   c.scale(dpr * s, dpr * s)
   table(c, width, height)
-  c.translate(width / 2, height / 2 + 25)
+  c.translate(width / 2, height / 2 + 25 / s)
   const dx = mobile ? 350 : Math.min(710, width * 0.43),
     dy = mobile ? Math.max(480, height * 0.38) : height * 0.397
   at(c, -dx - 47, -dy, 1, 0.57, scallions)
