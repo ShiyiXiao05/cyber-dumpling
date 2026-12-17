@@ -4,9 +4,13 @@
   "compatibility_date": "2026-01-01",
   "workers_dev": true,
   "vars": {
-    "SITE": "https://shiyixiao05.github.io/cyber-dumpling/"
+    "SITE": "https://shiyixiao05.github.io/cyber-dumpling/",
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "cyber-dumpling", "database_id": "local-preview" }
-  ]
+    {
+      "binding": "DB",
+      "database_name": "cyber-dumpling",
+      "database_id": "e3a4459c-c77b-4c0c-b42e-c49775eee502",
+    },
+  ],
 }

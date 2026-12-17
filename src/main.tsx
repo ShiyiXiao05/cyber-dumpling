@@ -22,7 +22,7 @@ import { at, backdrop, dough } from './art'
 import { duration, heat, Kitchen, recipes, skins, stages, type Action } from './game'
 import { draw, finished, FoldMotion } from './paint'
 import { enable, pop, rustle, settings } from './audio'
-import { acceptLogin, api, login, request, type Board, type Submission, type User } from './api'
+import { acceptLogin, api, login, loginEnabled, request, type Board, type Submission, type User } from './api'
 
 type Dialog = 'help' | 'ranking' | 'sound' | 'account' | 'confirm' | 'race'
 type Page = 'home' | 'menu' | 'play' | 'result'
@@ -88,7 +88,13 @@ function Ranking() {
               我的排名　#{board.me.rank}　{board.me.score} 分
             </b>
           )}
-          {!board.leaders.length && <p>还没有人上榜，来挑战第一锅吧！</p>}
+          {!board.leaders.length && (
+            <p>
+              {loginEnabled
+                ? '还没有人上榜，来挑战第一锅吧！'
+                : '暂时还没有上榜记录。GitHub 登录开放后可提交成绩。'}
+            </p>
+          )}
           <div className="leaders">
             {board.leaders.map((r) => (
               <div key={r.id}>
@@ -441,7 +447,7 @@ function App() {
           {!playing && (
             <button onClick={() => open('account')}>
               {user ? <Portrait id={user.id} /> : <CircleUserRound />}
-              {user ? '我的' : '登录'}
+              {user || !loginEnabled ? '我的' : '登录'}
             </button>
           )}
         </nav>
@@ -628,7 +634,7 @@ function App() {
                       退出登录
                     </button>
                   </>
-                ) : api ? (
+                ) : loginEnabled ? (
                   <>
                     <p>使用 GitHub 账号登录，参与在线排名。</p>
                     <button className="green" onClick={login}>
@@ -636,7 +642,7 @@ function App() {
                     </button>
                   </>
                 ) : (
-                  <p>登录和在线排名等待服务连接，游客可畅玩全部模式。</p>
+                  <p>本机最佳成绩　{stats.best} 分</p>
                 )}
               </>
             )}
@@ -656,7 +662,7 @@ function App() {
               <>
                 <h2>180 秒挑战</h2>
                 <p>原味面皮，猪肉白菜馅。每锅三只，出锅才计分。倒计时开始后无法暂停。</p>
-                {!user && api && <button onClick={login}>登录 GitHub 参加排名</button>}
+                {!user && loginEnabled && <button onClick={login}>登录 GitHub 参加排名</button>}
                 {!user && <p>游客练习将记录本机最高分。</p>}
                 {info && <p>{info}</p>}
                 <div className="row">

@@ -1,3 +1,5 @@
+
+          VITE_GITHUB_LOGIN: ${{ vars.VITE_GITHUB_LOGIN }}
 name: Publish game
 on:
   push:

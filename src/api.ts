@@ -1,5 +1,6 @@
 import type { Action } from './game'
 export const api = import.meta.env.VITE_API_URL as string | undefined
+export const loginEnabled = Boolean(api) && import.meta.env.VITE_GITHUB_LOGIN === 'true'
 export type User = { login: string; id: number }
 export type Row = User & { rank: number; score: number; count: number }
 export type Board = { leaders: Row[]; me: Row | null }
@@ -37,7 +38,11 @@ export function acceptLogin() {
   if (!location.hash) return
   const hash = new URLSearchParams(location.hash.slice(1))
   history.replaceState(null, '', location.pathname)
-  if (hash.get('state') === sessionStorage.getItem('loginState') && hash.get('session')) {
+  if (
+    hash.has('state') &&
+    hash.get('state') === sessionStorage.getItem('loginState') &&
+    hash.get('session')
+  ) {
     sessionStorage.setItem('session', hash.get('session')!)
   }
   sessionStorage.removeItem('loginState')
